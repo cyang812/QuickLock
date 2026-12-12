@@ -42,7 +42,7 @@ class TransparentLockWidget : AppWidgetProvider() {
 
         val now = SystemClock.elapsedRealtime()
         if (doubleTapDetector.onTap(now, cachedDoubleTapTimeoutMs)) {
-            service.lockScreenFromWidget()
+            service.lockScreenWithSystemHaptic()
         }
     }
 
