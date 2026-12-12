@@ -11,8 +11,9 @@
 | 核心熄屏机制 (`GLOBAL_ACTION_LOCK_SCREEN`) | 已完成并实机验证 | 通过 `QuickLockAccessibilityService` 执行全局锁屏，保留指纹与面部解锁，并在锁屏前触发触觉反馈 |
 | 边缘侧滑并悬停熄屏 (`TYPE_ACCESSIBILITY_OVERLAY`) | 已完成并实机验证 | 免 `SYSTEM_ALERT_WINDOW` 权限；支持左/右/双侧切换、调试高亮（`#44FF0000`）、横屏隐藏、参数热更新 |
 | 桌面透明双击熄屏小组件 (`AppWidgetProvider`) | 已完成并实机验证 | 默认 `1x1` 可自由拉伸；列表带虚线预览，桌面全透明无波纹；双击判定间隔可调 |
-| Material 3 配置界面 (`MainActivity`) | 已完成并实机验证 | Jetpack Compose + Pixel 动态取色；无障碍状态卡、应用信息（受限设置）直达、一键电池优化白名单、实时调节滑块与小组件引导 |
-| 单元测试 & Android Lint & APK 构建 | 已通过 | 21 / 21 单元测试通过，0 代码/清单 Lint 问题，Debug APK 与 R8 压缩 Release APK 均构建通过 |
+| 背面轻点两下快捷熄屏 (`App Shortcut` + `LockScreenActivity`) | 已实现（单测/Lint/构建通过） | 通过静态应用快捷方式「立即熄屏」接入 Pixel 原生 Quick Tap（打开应用 → QuickLock 齿轮图标 → 立即熄屏）；独立透明任务无闪屏、不留最近任务 |
+| Material 3 配置界面 (`MainActivity`) | 已完成并实机验证 | Jetpack Compose + Pixel 动态取色；无障碍状态卡、应用信息（受限设置）直达、一键电池优化白名单、实时调节滑块、小组件与 Quick Tap 引导 |
+| 单元测试 & Android Lint & APK 构建 | 已通过 | 26 / 26 单元测试通过，0 代码/清单 Lint 问题，Debug APK 与 R8 压缩 Release APK 均构建通过 |
 | GitHub Actions CI 自动打包 | 已配置 | [android-build.yml](./.github/workflows/android-build.yml) 自动跑单测、Lint 并同时输出 Debug 与 Release APK（支持 Secrets 自动签名与 `v*` tag 自动发布 Release） |
 
 > **实机验证环境**：Google Pixel 8（`shiba`，Android 17 / API 37，`CP3A.261005.005`），通过 `adb install -r` 安装验证，侧滑悬停熄屏与桌面透明小组件双击熄屏均正常生效。
@@ -52,6 +53,8 @@ QuickLock/
         ├── main/
         │   ├── AndroidManifest.xml
         │   ├── java/com/example/quicklock/
+        │   │   ├── LockScreenActivity.kt                       # 透明无界面瞬时熄屏入口（供 Quick Tap / 应用快捷方式调用）
+        │   │   ├── LockTriggerDispatcher.kt                    # 快捷方式熄屏动作校验与未授权回退判定逻辑
         │   │   ├── MainActivity.kt                             # Material 3 动态取色单页设置与权限引导
         │   │   ├── data/
         │   │   │   ├── QuickLockSettings.kt                    # 参数边界约束（200dp 上限等）与几何计算
@@ -68,10 +71,12 @@ QuickLock/
         │       │   └── widget_transparent_lock_preview.xml     # 小组件列表虚线预览
         │       ├── xml/
         │       │   ├── accessibility_service_config.xml        # 最小权限无障碍声明
+        │       │   ├── shortcuts.xml                           # 静态「立即熄屏」应用快捷方式声明（Pixel Quick Tap）
         │       │   └── transparent_widget_info.xml             # 1x1 可自由缩放小组件元数据
         │       ├── drawable/ & mipmap-anydpi/                  # 自适应与 Material You 单色图标
         │       └── values/
         └── test/java/com/example/quicklock/
+            ├── LockTriggerDispatcherTest.kt                    # 5 个用例：动作校验、无障碍未开启/失败回退与连续触发
             ├── data/QuickLockSettingsTest.kt                   # 5 个用例：边界裁剪、步进对齐、几何与横屏隐藏
             ├── data/SettingsRepositoryTest.kt                  # 3 个用例：DataStore 读写、范围净化与损坏值兜底
             ├── service/EdgeSwipeHoldEngineTest.kt              # 9 个用例：左右边、防抖、Pixel 斜向弧线与竖直拦截
@@ -88,7 +93,7 @@ QuickLock/
 ```
 
 当前验证结果：
-- **单元测试**：`21 / 21` 通过（0 失败，0 错误）
+- **单元测试**：`26 / 26` 通过（0 失败，0 错误）
 - **Android Lint**：代码/清单/资源问题 `0` 个
 - **构建产物**：
   - Debug APK：`app/build/outputs/apk/debug/app-debug.apk`（可直接 `adb install` 调试）
@@ -104,6 +109,7 @@ QuickLock/
 2. 点击「一键加入」电池优化白名单，避免后台服务被回收。
 3. 开启「显示触发区域高亮」按单手握持习惯调整侧边触发条位置、高度、宽度与悬停时长，调好后关闭高亮。
 4. 如需双击桌面熄屏：长按 Pixel 桌面空白处 → **小组件** → 找到 **QuickLock 透明熄屏** → 拖入空白区域并自由拉伸。
+5. 如需背面轻点两下熄屏：打开 Pixel 系统 **设置 → 系统 → 手势 → 快速轻点以开始执行操作** → 开启「使用快速轻点」→ 选择 **打开应用** → 点右侧齿轮图标 → 找到 **QuickLock** 并点其右侧齿轮图标 → 选择 **立即熄屏**（长按桌面 QuickLock 图标也可将「立即熄屏」拖到桌面作为单击熄屏快捷方式）。
 
 ## GitHub Actions 自动打包
 

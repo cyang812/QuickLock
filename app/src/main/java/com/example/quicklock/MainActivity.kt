@@ -194,6 +194,10 @@ private fun QuickLockSettingsScreen(repository: SettingsRepository) {
                 onUpdate = ::update
             )
 
+            QuickTapGuideCard(
+                onOpenSystemSettings = { openSystemSettings(context) }
+            )
+
             Spacer(modifier = Modifier.height(12.dp))
         }
     }
@@ -249,7 +253,7 @@ private fun PermissionStatusCard(
                         else -> "无障碍服务：未开启（点击去授权）"
                     }
                     val subtitle = when {
-                        status.serviceRunning -> "侧滑悬停与桌面双击熄屏已就绪。"
+                        status.serviceRunning -> "侧滑悬停、桌面双击与快捷方式熄屏已就绪。"
                         status.serviceEnabledInSettings -> "请点此进入系统无障碍设置，关闭后重新打开 QuickLock。"
                         else -> "仅用于调用系统锁屏动作，不读取屏幕内容。若非 ADB 安装时开关变灰，请先在「应用信息」右上角启用“允许受限设置”。"
                     }
@@ -524,6 +528,65 @@ private fun DesktopWidgetCard(
 }
 
 @Composable
+private fun QuickTapGuideCard(
+    onOpenSystemSettings: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = "背面轻点两下熄屏（Quick Tap）",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+
+            Text(
+                text = "通过 Pixel 原生「快速轻点」调用 QuickLock 的「立即熄屏」快捷方式，锁屏不弹设置页；长按桌面 QuickLock 图标也可拖出单击熄屏快捷方式。",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            HorizontalDivider()
+
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = "配置步骤",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = "1. 打开系统「设置 → 系统 → 手势 → 快速轻点以开始执行操作」，开启「使用快速轻点」。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = "2. 选择「打开应用」，点击右侧齿轮图标进入应用列表。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = "3. 找到「QuickLock」，点击其右侧齿轮图标并选择「立即熄屏」。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            OutlinedButton(
+                onClick = onOpenSystemSettings,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("打开系统设置")
+            }
+        }
+    }
+}
+
+@Composable
 private fun SwitchRow(
     title: String,
     subtitle: String,
@@ -618,6 +681,16 @@ private fun openAppDetailsSettings(context: Context) {
             Uri.fromParts("package", context.packageName, null)
         ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     )
+}
+
+private fun openSystemSettings(context: Context) {
+    try {
+        context.startActivity(
+            Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    } catch (_: Exception) {
+        // Ignore if system settings cannot be resolved in restricted profiles.
+    }
 }
 
 @SuppressLint("BatteryLife")

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="quick_lock_now"
+        android:shortcutLongLabel="@string/shortcut_lock_long_label"
+        android:shortcutShortLabel="@string/shortcut_lock_short_label">
+        <intent
+            android:action="com.example.quicklock.action.LOCK_NOW"
+            android:targetClass="com.example.quicklock.LockScreenActivity"
+            android:targetPackage="com.example.quicklock" />
+    </shortcut>
+</shortcuts>

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">QuickLock</string>
-    <string name="accessibility_service_description">仅用于通过边缘侧滑悬停或双击桌面透明小组件执行全局熄屏（保留指纹与面部解锁），不读取屏幕内容。</string>
+    <string name="accessibility_service_description">仅用于通过边缘侧滑悬停、双击桌面透明小组件或快捷方式（如背面轻点两下）执行全局熄屏（保留指纹与面部解锁），不读取屏幕内容。</string>
+    <string name="shortcut_lock_short_label">立即熄屏</string>
+    <string name="shortcut_lock_long_label">立即熄屏</string>
     <string name="widget_label">QuickLock 透明熄屏</string>
     <string name="widget_description">放置到桌面空白处并自由拉伸，双击即可快速熄屏。</string>
     <string name="widget_content_description">双击熄屏区域</string>

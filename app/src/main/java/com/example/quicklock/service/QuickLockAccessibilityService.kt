@@ -93,7 +93,7 @@ class QuickLockAccessibilityService : AccessibilityService() {
         super.onDestroy()
     }
 
-    fun lockScreenFromWidget(): Boolean {
+    fun lockScreenWithSystemHaptic(): Boolean {
         triggerSystemVibration()
         return performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)
     }
